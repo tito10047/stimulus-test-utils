@@ -53,6 +53,57 @@ TypeError: Cannot read properties of undefined (reading 'textContent')
 2. The element is hidden (`hidden`, `display: none`, `aria-hidden="true"`). `getByRole` excludes hidden elements by default. Pass `{ hidden: true }` if you really want it.
 3. Your accessible name is off. A button labelled by a nested `<img alt="">` with an empty `alt` has no accessible name. Fix the label in the markup or use `getByTestId`.
 
+## `render()` hangs / test times out with no error
+
+**Symptom**
+
+The test just times out (e.g. Vitest's 5 000 ms default) with no helpful error message. `render()` never resolves.
+
+**Cause**
+
+`vi.useFakeTimers()` was called **before** `render()`. Internally, `render()` calls `nextTick()`, which uses `setTimeout(0)` to let happy-dom's `MutationObserver` deliver pending records (happy-dom also schedules MutationObserver callbacks via `setTimeout`). When fake timers are active, that `setTimeout(0)` is never advanced automatically, so the promise never resolves.
+
+**Fix — activate fake timers _after_ `render()`**
+
+```ts
+describe('debounced search', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('delays the search request', async () => {
+    // ✅ Mount with real timers first — render() needs them.
+    const { element } = await render(SearchController, {
+      html: `<div data-controller="search">…</div>`,
+    })
+
+    // ✅ Only now switch to fake timers.
+    vi.useFakeTimers()
+
+    element.querySelector('input')!.dispatchEvent(new InputEvent('input'))
+    expect(fetch).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(300)
+    expect(fetch).toHaveBeenCalledOnce()
+  })
+})
+```
+
+**If you must have fake timers active before `render()`** (e.g. a `beforeEach` sets them globally), restore real timers temporarily:
+
+```ts
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+it('…', async () => {
+  vi.useRealTimers()                // restore for the mount
+  const { element } = await render(MyController, { html: '…' })
+  vi.useFakeTimers()                // re-apply after mount
+  // …
+})
+```
+
 ## "`findBy*` times out"
 
 **Causes & fixes**
