@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Application } from '@hotwired/stimulus'
 import { render, cleanup } from '../src/index.js'
-import { CounterController } from './fixtures/controllers.js'
+import { CounterController, IntervalController } from './fixtures/controllers.js'
 
 describe('cleanup', () => {
   it('removes all mounted fixtures and stops owned applications', async () => {
@@ -33,5 +33,49 @@ describe('cleanup', () => {
       cleanup()
       cleanup()
     }).not.toThrow()
+  })
+
+  it('unmount() calls controller.disconnect() synchronously', async () => {
+    const { controller, unmount } = await render(IntervalController, {
+      html: `<div data-controller="interval"></div>`,
+    })
+    expect(controller.disconnected).toBe(false)
+    expect(controller.intervalId).not.toBeNull()
+    unmount()
+    // No awaits: disconnect() must have fired before unmount() returned,
+    // otherwise resources (intervals, editors…) leak and asserts on
+    // teardown side-effects fail.
+    expect(controller.disconnected).toBe(true)
+    expect(controller.intervalId).toBeNull()
+  })
+
+  it('cleanup() calls disconnect() on controllers from options.controllers too', async () => {
+    const { controller, application } = await render(IntervalController, {
+      html: `
+        <div data-controller="interval"></div>
+        <div data-controller="extra"></div>
+      `,
+      controllers: { extra: IntervalController },
+    })
+    const extraElement = document.querySelector<HTMLElement>('[data-controller="extra"]')!
+    const extra = application.getControllerForElementAndIdentifier(
+      extraElement,
+      'extra',
+    ) as IntervalController
+    expect(extra.disconnected).toBe(false)
+    cleanup()
+    expect(controller.disconnected).toBe(true)
+    expect(extra.disconnected).toBe(true)
+  })
+
+  it('disconnects controllers synchronously even with a BYO application', async () => {
+    const app = Application.start()
+    const { controller, unmount } = await render(IntervalController, {
+      application: app,
+      html: `<div data-controller="interval"></div>`,
+    })
+    unmount()
+    expect(controller.disconnected).toBe(true)
+    app.stop()
   })
 })

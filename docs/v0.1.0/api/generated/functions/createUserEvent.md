@@ -2,7 +2,7 @@
 
 > **createUserEvent**(): [`UserEvent`](../interfaces/UserEvent.md)
 
-Defined in: [user-event.ts:187](https://github.com/tito10047/stimulus-test-utils/blob/c64b8f8a71571053963624044ff39793c9b8f3dd/src/user-event.ts#L187)
+Defined in: [user-event.ts:187](https://github.com/tito10047/stimulus-test-utils/blob/926e9f999d4a16d7d40f1090c028fd77fcf21f3b/src/user-event.ts#L187)
 
 ## Returns
 

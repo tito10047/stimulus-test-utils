@@ -192,6 +192,27 @@ export class TabsController extends Controller {
   }
 }
 
+/**
+ * Holds a resource (interval) that must be released in disconnect() —
+ * regression fixture for teardown: happy-dom delivers MutationObserver
+ * callbacks async, so disconnect() must be triggered synchronously by
+ * unmount()/cleanup(), not by observing node removal.
+ */
+export class IntervalController extends Controller {
+  intervalId: ReturnType<typeof setInterval> | null = null
+  disconnected = false
+
+  override connect(): void {
+    this.intervalId = setInterval(() => {}, 1000)
+  }
+
+  override disconnect(): void {
+    this.disconnected = true
+    if (this.intervalId !== null) clearInterval(this.intervalId)
+    this.intervalId = null
+  }
+}
+
 /** Keyboard-driven controller — handles Enter/Escape. */
 export class KeyboardController extends Controller {
   static override targets = ['status']

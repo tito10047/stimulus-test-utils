@@ -2,7 +2,7 @@
 
 > **escapeAttr**(`value`): `string`
 
-Defined in: [utils.ts:16](https://github.com/tito10047/stimulus-test-utils/blob/c64b8f8a71571053963624044ff39793c9b8f3dd/src/utils.ts#L16)
+Defined in: [utils.ts:16](https://github.com/tito10047/stimulus-test-utils/blob/926e9f999d4a16d7d40f1090c028fd77fcf21f3b/src/utils.ts#L16)
 
 HTML-escape a value for safe placement inside a double-quoted attribute.
 We intentionally only escape `&` and `"` — `<` / `>` / `'` are valid

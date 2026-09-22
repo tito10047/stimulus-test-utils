@@ -2,7 +2,7 @@
 
 > **ControllerConstructor** = (...`args`) => `Controller`
 
-Defined in: [types.ts:4](https://github.com/tito10047/stimulus-test-utils/blob/c64b8f8a71571053963624044ff39793c9b8f3dd/src/types.ts#L4)
+Defined in: [types.ts:4](https://github.com/tito10047/stimulus-test-utils/blob/926e9f999d4a16d7d40f1090c028fd77fcf21f3b/src/types.ts#L4)
 
 ## Parameters
 

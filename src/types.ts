@@ -56,5 +56,14 @@ export interface RenderResult<C extends Controller = Controller> extends QueryHe
   user: UserEvent
   waitFor: <T>(cb: () => T | Promise<T>, opts?: WaitForOptions) => Promise<T>
   rerender(next: { html: string | HTMLElement }): Promise<void>
+  /**
+   * Tear down this render: synchronously calls `disconnect()` on every
+   * controller `render()` registered (via `application.unload()`), removes the
+   * fixture from the DOM, and stops the application if `render()` created it.
+   *
+   * `disconnect()` is guaranteed to have run by the time `unmount()` returns,
+   * so you can assert on teardown side-effects (cleared intervals, destroyed
+   * editors, …) immediately — no `await` needed.
+   */
   unmount(): void
 }

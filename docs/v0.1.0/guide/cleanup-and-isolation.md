@@ -4,13 +4,14 @@ Every `render()` call creates a fresh Stimulus `Application` and mounts a new fi
 
 This page covers the two things every test suite must get right: **when to clean up** and **how to keep tests isolated**.
 
-## The three lifecycle rules
+## The four lifecycle rules
 
-1. Every fixture must be removed from the DOM after the test that mounted it.
-2. Every `Application` must be stopped after the test that started it.
-3. The library's internal registry must be cleared between tests.
+1. Every controller mounted by the test must have its `disconnect()` called.
+2. Every fixture must be removed from the DOM after the test that mounted it.
+3. Every `Application` must be stopped after the test that started it.
+4. The library's internal registry must be cleared between tests.
 
-`cleanup()` does all three in one call.
+`cleanup()` does all four in one call.
 
 ## Automatic cleanup — the recommended setup
 
@@ -70,14 +71,29 @@ unmount()
 
 Use this when a test explicitly asserts behaviour on disconnect, or when you mount something you do not want seen by later assertions in the same test.
 
+## `disconnect()` runs synchronously
+
+Both `unmount()` and `cleanup()` call `disconnect()` on every controller `render()` registered **before** removing the fixture from the DOM, and they do it synchronously (via Stimulus' `application.unload()`). By the time the call returns, teardown side-effects have already happened — assert on them directly, no `await` needed:
+
+```ts
+const { controller, unmount } = await render(EditorController, { html })
+unmount()
+expect(controller.editor).toBeNull()   // destroyed in disconnect() — already ran
+```
+
+This is deliberate: happy-dom delivers `MutationObserver` callbacks asynchronously (via `setTimeout`), so a teardown that merely removed the nodes and stopped the application would never trigger `disconnect()`. Controllers that clean up resources there — `clearInterval`, destroying an editor instance, removing `window` listeners — would leak, and a stray interval can even keep the test process alive.
+
+One edge case: because teardown uses `application.unload(identifier)`, unmounting one fixture unregisters its identifiers from the application. This only matters if you mount **two live fixtures on the same BYO application with the same identifier** — unmounting the first disconnects and unregisters the second too. Each `render()` registers its controllers fresh, so sequential renders are unaffected.
+
 ## Isolation guarantees
 
 After `cleanup()` (or a fresh test with the `/register` hook):
 
+- `disconnect()` has run for every controller `render()` registered — including extra ones from `options.controllers`.
 - `document.body` contains no leftover fixtures mounted by `render()`.
 - No `Application` started by the harness is still running.
 - No `MutationObserver` from a disconnected controller is still listening.
-- Any `application` you passed via `options.application` is also stopped — bringing your own `Application` does not opt you out of cleanup.
+- An `application` you passed via `options.application` keeps running (you own its lifecycle — stop it yourself), but its controllers from this render are still disconnected and their identifiers unregistered.
 
 ## What cleanup does *not* do
 

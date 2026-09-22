@@ -2,7 +2,7 @@
 
 > **normalizeIdentifier**(`raw`): `string`
 
-Defined in: [identifier.ts:69](https://github.com/tito10047/stimulus-test-utils/blob/c64b8f8a71571053963624044ff39793c9b8f3dd/src/identifier.ts#L69)
+Defined in: [identifier.ts:69](https://github.com/tito10047/stimulus-test-utils/blob/926e9f999d4a16d7d40f1090c028fd77fcf21f3b/src/identifier.ts#L69)
 
 Normalize whatever identifier-ish string the user handed us into the
 canonical Stimulus identifier:

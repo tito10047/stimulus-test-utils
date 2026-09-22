@@ -2,7 +2,7 @@
 
 > **toKebabCase**(`input`): `string`
 
-Defined in: [utils.ts:2](https://github.com/tito10047/stimulus-test-utils/blob/c64b8f8a71571053963624044ff39793c9b8f3dd/src/utils.ts#L2)
+Defined in: [utils.ts:2](https://github.com/tito10047/stimulus-test-utils/blob/926e9f999d4a16d7d40f1090c028fd77fcf21f3b/src/utils.ts#L2)
 
 Convert camelCase / snake_case / PascalCase to kebab-case.
 

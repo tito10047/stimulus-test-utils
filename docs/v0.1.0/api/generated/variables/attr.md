@@ -2,7 +2,7 @@
 
 > `const` **attr**: `object`
 
-Defined in: [attributes.ts:238](https://github.com/tito10047/stimulus-test-utils/blob/c64b8f8a71571053963624044ff39793c9b8f3dd/src/attributes.ts#L238)
+Defined in: [attributes.ts:238](https://github.com/tito10047/stimulus-test-utils/blob/926e9f999d4a16d7d40f1090c028fd77fcf21f3b/src/attributes.ts#L238)
 
 Grouped attribute helpers.
 

@@ -149,6 +149,18 @@ attr.combine(
 attr.controller('hello', { a: 1, b: 2 })
 ```
 
+## "`disconnect()` never fires" / "an interval keeps the test process alive"
+
+**Symptom**
+
+Asserts on `disconnect()` side-effects fail, or a `setInterval` started in `connect()` is never cleared and the test runner hangs at exit.
+
+**Causes & fixes**
+
+1. You removed the fixture from the DOM yourself (`element.remove()`, `document.body.innerHTML = ''`). happy-dom delivers `MutationObserver` callbacks asynchronously via `setTimeout`, so Stimulus may never observe the removal — especially if the application stops in the same tick. Use `unmount()` or `cleanup()` instead: they call `disconnect()` synchronously before touching the DOM. See [Cleanup & isolation](./cleanup-and-isolation.md#disconnect-runs-synchronously).
+2. You are on a version older than 0.2.2 — earlier versions had exactly this bug in `unmount()`/`cleanup()`. Upgrade.
+3. If you *must* remove nodes manually and want disconnect to fire, `await nextTick()` (with real timers) afterwards so the observer callback gets delivered.
+
 ## "happy-dom throws `Not implemented: HTMLCanvasElement.getContext`" (or similar)
 
 happy-dom doesn't implement every browser API. Options:

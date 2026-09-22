@@ -92,10 +92,12 @@ export async function render<C extends Controller>(
   const ownsApplication = !options.application
   const application = options.application ?? Application.start()
 
+  const registeredIdentifiers = [identifier]
   application.register(identifier, ControllerClass as unknown as ControllerConstructor)
   if (options.controllers) {
     for (const [id, ctor] of Object.entries(options.controllers)) {
       application.register(id, ctor)
+      registeredIdentifiers.push(id)
     }
   }
 
@@ -119,6 +121,7 @@ export async function render<C extends Controller>(
   const fixture: MountedFixture = {
     application,
     nodes: insertedNodes,
+    identifiers: registeredIdentifiers,
     ownsApplication,
     destroyed: false,
   }
